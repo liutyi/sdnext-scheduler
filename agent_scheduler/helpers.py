@@ -200,3 +200,15 @@ def _exit(status: int) -> NoReturn:
     sys.stdout.flush()
     sys.stderr.flush()
     os._exit(status)
+
+
+def get_current_task_id():
+    """Id of the task SD.Next is running now, or None.
+
+    Upstream SD.Next renamed modules.progress.current_task -> modules.progress.task_id
+    (commit ed8187c, 2026-12-13); support both so the extension works with old and new versions.
+    """
+    from modules import progress
+    if hasattr(progress, "task_id"):
+        return progress.task_id
+    return getattr(progress, "current_task", None)

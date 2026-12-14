@@ -33,7 +33,7 @@ from .models import (
     UpdateTaskArgs,
 )
 from .task_runner import TaskRunner
-from .helpers import log, request_with_retry
+from .helpers import log, request_with_retry, get_current_task_id
 from .task_helpers import encode_image_to_base64, img2img_image_args_by_mode
 
 
@@ -348,7 +348,7 @@ def regsiter_apis(app: App, task_runner: TaskRunner):
 
     @app.get("/agent-scheduler/v1/queue", response_model=QueueStatusResponse, dependencies=deps)
     def queue_status_api(limit: int = 20, offset: int = 0):
-        current_task_id = progress.current_task
+        current_task_id = get_current_task_id()
         total_pending_tasks = task_manager.count_tasks(status="pending")
         pending_tasks = task_manager.get_tasks(status=TaskStatus.PENDING, limit=limit, offset=offset)
         position = offset
@@ -443,7 +443,7 @@ def regsiter_apis(app: App, task_runner: TaskRunner):
         params = format_task_args(task)
         task_data = task.dict()
         task_data["params"] = params
-        if task.id == progress.current_task:
+        if task.id == get_current_task_id():
             task_data["status"] = "running"
         if task_data["status"] == TaskStatus.PENDING:
             task_data["position"] = task_manager.get_task_position(id)
@@ -602,8 +602,9 @@ def regsiter_apis(app: App, task_runner: TaskRunner):
     @app.post("/agent-scheduler/v1/run/{id}", dependencies=deps, deprecated=True)
     @app.post("/agent-scheduler/v1/task/{id}/run", dependencies=deps)
     def run_task(id: str):
-        if progress.current_task is not None:
-            if progress.current_task == id:
+        running_id = get_current_task_id()
+        if running_id is not None:
+            if running_id == id:
                 return {"success": False, "message": "Task is running"}
             else:
                 # move task up in queue
@@ -661,7 +662,7 @@ def regsiter_apis(app: App, task_runner: TaskRunner):
     @app.post("/agent-scheduler/v1/delete/{id}", dependencies=deps, deprecated=True)
     @app.delete("/agent-scheduler/v1/task/{id}", dependencies=deps)
     def delete_task(id: str):
-        if progress.current_task == id:
+        if get_current_task_id() == id:
             shared.state.interrupt()
             task_runner.interrupted = id
             return {"success": True, "message": "Task interrupted"}
