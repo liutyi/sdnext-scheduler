@@ -32,6 +32,7 @@ from .helpers import (
     get_dict_attribute,
     is_windows,
     is_macos,
+    get_current_task_id,
     _exit,
 )
 from .task_helpers import (
@@ -123,7 +124,7 @@ class TaskRunner:
 
     @property
     def current_task_id(self) -> Union[str, None]:
-        return progress.current_task
+        return get_current_task_id()
 
     @property
     def is_executing_task(self) -> bool:
@@ -517,7 +518,7 @@ class TaskRunner:
             if self.dispose:
                 break
 
-            if progress.current_task is None:
+            if get_current_task_id() is None:
                 task_id = task.id
                 is_img2img = task.type == "img2img"
                 log.info(f"[AgentScheduler] Executing task {task_id}")
