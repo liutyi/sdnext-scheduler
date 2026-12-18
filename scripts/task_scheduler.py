@@ -12,7 +12,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 from modules import call_queue, shared, script_callbacks, scripts, ui_components, modeldata
-from modules.shared import list_checkpoint_tiles, refresh_checkpoints
+from modules.shared import list_checkpoint_titles as list_checkpoint_tiles, refresh_checkpoints
 from modules.cmd_args import parser
 from modules.ui import create_refresh_button
 from modules.ui_common import save_files
